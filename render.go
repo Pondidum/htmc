@@ -1,0 +1,98 @@
+package main
+
+import (
+	"bytes"
+	"fmt"
+	"html/template"
+	"io"
+	"strings"
+
+	"golang.org/x/net/html"
+)
+
+func main() {
+	components := map[string]string{
+		"test": "<h1>Test: {{ .Attrs.thing }}</h1>",
+	}
+
+	err := Render(components, 0, `
+			<html>
+				<head>
+					<title>testing</title>
+				</head>
+				<body>
+					<Test thing="true">content</Test>
+				</body>
+			</html>
+		`, map[string]string{})
+	if err != nil {
+		fmt.Println("ERR", err.Error())
+	}
+}
+
+func Render(components map[string]string, depth int, content string, attrs map[string]string) error {
+
+	z := html.NewTokenizer(strings.NewReader(content))
+	custom := false
+	for {
+		tt := z.Next()
+		switch tt {
+		case html.ErrorToken:
+			if z.Err() == io.EOF {
+				return nil
+			}
+			return z.Err()
+
+		case html.StartTagToken:
+			token := z.Token()
+			if cmp, found := components[token.Data]; found {
+				custom = true
+				ca := map[string]string{}
+				for _, a := range token.Attr {
+					ca[a.Key] = a.Val
+				}
+				if err := Render(components, depth, cmp, ca); err != nil {
+					return err
+				}
+
+			} else {
+				fmt.Println(strings.Repeat("  ", depth), strings.TrimSpace(token.String()))
+			}
+			depth++
+
+		case html.EndTagToken:
+			depth--
+
+			token := z.Token()
+			if _, found := components[token.Data]; !found {
+				fmt.Println(strings.Repeat("  ", depth), strings.TrimSpace(token.String()))
+			}
+
+		case html.TextToken:
+			if custom {
+				break
+			}
+			src := bytes.TrimSpace(z.Text())
+			if len(src) == 0 {
+				break
+			}
+
+			tpl, err := template.New("").Parse(string(src))
+			if err != nil {
+				return err
+			}
+
+			rendered := &bytes.Buffer{}
+			data := map[string]any{
+				"Attrs": attrs,
+			}
+			if err := tpl.Execute(rendered, data); err != nil {
+				return err
+			}
+
+			fmt.Println(strings.Repeat("  ", depth), rendered.String())
+
+		}
+
+	}
+}
