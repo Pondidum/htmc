@@ -57,7 +57,7 @@ func Render(components map[string]string, depth int, source io.Reader, attrs map
 				}
 
 			} else {
-				fmt.Fprintln(w, strings.Repeat("  ", depth), strings.TrimSpace(token.String()))
+				fmt.Fprintln(w, strings.Repeat("  ", depth)+strings.TrimSpace(token.String()))
 			}
 			depth++
 
@@ -66,7 +66,7 @@ func Render(components map[string]string, depth int, source io.Reader, attrs map
 
 			token := z.Token()
 			if _, found := components[token.Data]; !found {
-				fmt.Fprintln(w, strings.Repeat("  ", depth), strings.TrimSpace(token.String()))
+				fmt.Fprintln(w, strings.Repeat("  ", depth)+strings.TrimSpace(token.String()))
 			}
 
 		case html.TextToken:
@@ -91,7 +91,7 @@ func Render(components map[string]string, depth int, source io.Reader, attrs map
 				return err
 			}
 
-			fmt.Fprintln(w, strings.Repeat("  ", depth), rendered.String())
+			fmt.Fprintln(w, strings.Repeat("  ", depth)+rendered.String())
 
 		}
 
