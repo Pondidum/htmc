@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"html/template"
 	"io"
+	"os"
 	"strings"
 
 	"golang.org/x/net/html"
@@ -24,13 +25,13 @@ func main() {
 				</body>
 			</html>
 		`)
-	err := Render(components, 0, source, map[string]string{})
+	err := Render(components, 0, source, map[string]string{}, os.Stdout)
 	if err != nil {
 		fmt.Println("ERR", err.Error())
 	}
 }
 
-func Render(components map[string]string, depth int, source io.Reader, attrs map[string]string) error {
+func Render(components map[string]string, depth int, source io.Reader, attrs map[string]string, w io.Writer) error {
 
 	z := html.NewTokenizer(source)
 	custom := false
@@ -51,12 +52,12 @@ func Render(components map[string]string, depth int, source io.Reader, attrs map
 				for _, a := range token.Attr {
 					ca[a.Key] = a.Val
 				}
-				if err := Render(components, depth, strings.NewReader(cmp), ca); err != nil {
+				if err := Render(components, depth, strings.NewReader(cmp), ca, w); err != nil {
 					return err
 				}
 
 			} else {
-				fmt.Println(strings.Repeat("  ", depth), strings.TrimSpace(token.String()))
+				fmt.Fprintln(w, strings.Repeat("  ", depth), strings.TrimSpace(token.String()))
 			}
 			depth++
 
@@ -65,7 +66,7 @@ func Render(components map[string]string, depth int, source io.Reader, attrs map
 
 			token := z.Token()
 			if _, found := components[token.Data]; !found {
-				fmt.Println(strings.Repeat("  ", depth), strings.TrimSpace(token.String()))
+				fmt.Fprintln(w, strings.Repeat("  ", depth), strings.TrimSpace(token.String()))
 			}
 
 		case html.TextToken:
@@ -90,7 +91,7 @@ func Render(components map[string]string, depth int, source io.Reader, attrs map
 				return err
 			}
 
-			fmt.Println(strings.Repeat("  ", depth), rendered.String())
+			fmt.Fprintln(w, strings.Repeat("  ", depth), rendered.String())
 
 		}
 
