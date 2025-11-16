@@ -14,8 +14,7 @@ func main() {
 	components := map[string]string{
 		"test": "<h1>Test: {{ .Attrs.thing }}</h1>",
 	}
-
-	err := Render(components, 0, `
+	source := strings.NewReader(`
 			<html>
 				<head>
 					<title>testing</title>
@@ -24,15 +23,16 @@ func main() {
 					<Test thing="true">content</Test>
 				</body>
 			</html>
-		`, map[string]string{})
+		`)
+	err := Render(components, 0, source, map[string]string{})
 	if err != nil {
 		fmt.Println("ERR", err.Error())
 	}
 }
 
-func Render(components map[string]string, depth int, content string, attrs map[string]string) error {
+func Render(components map[string]string, depth int, source io.Reader, attrs map[string]string) error {
 
-	z := html.NewTokenizer(strings.NewReader(content))
+	z := html.NewTokenizer(source)
 	custom := false
 	for {
 		tt := z.Next()
@@ -51,7 +51,7 @@ func Render(components map[string]string, depth int, content string, attrs map[s
 				for _, a := range token.Attr {
 					ca[a.Key] = a.Val
 				}
-				if err := Render(components, depth, cmp, ca); err != nil {
+				if err := Render(components, depth, strings.NewReader(cmp), ca); err != nil {
 					return err
 				}
 
