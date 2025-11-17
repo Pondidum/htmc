@@ -75,22 +75,27 @@ func Render(components map[string]string, source io.Reader, attrs map[string]str
 				break
 			}
 
-			tpl, err := template.New("").Parse(string(src))
-			if err != nil {
+			if err := renderTemplate(w, src, attrs); err != nil {
 				return err
 			}
-
-			rendered := &bytes.Buffer{}
-			data := map[string]any{
-				"Attrs": attrs,
-			}
-			if err := tpl.Execute(rendered, data); err != nil {
-				return err
-			}
-
-			fmt.Fprint(w, rendered.String())
 
 		}
 
 	}
+}
+
+func renderTemplate(w io.Writer, src []byte, attrs map[string]string) error {
+	tpl, err := template.New("").Parse(string(src))
+	if err != nil {
+		return err
+	}
+
+	data := map[string]any{
+		"Attrs": attrs,
+	}
+	if err := tpl.Execute(w, data); err != nil {
+		return err
+	}
+
+	return nil
 }
