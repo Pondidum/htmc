@@ -21,11 +21,12 @@ func TestOverallFlow(t *testing.T) {
 					<img src="test">
 					<br />
 					<Test thing="true">content</Test>
+					<!-- comment -->
 				</body>
 			</html>
 		`)
 
-	expected := `<html><head><title>testing</title></head><body><img src="test"><br /><h1>Test: true</h1></body></html>`
+	expected := `<html><head><title>testing</title></head><body><img src="test"><br /><h1>Test: true</h1><!-- comment --></body></html>`
 
 	written := &bytes.Buffer{}
 	err := Render(components, source, map[string]string{}, written)
