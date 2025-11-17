@@ -25,13 +25,13 @@ func main() {
 				</body>
 			</html>
 		`)
-	err := Render(components, 0, source, map[string]string{}, os.Stdout)
+	err := Render(components, source, map[string]string{}, os.Stdout)
 	if err != nil {
 		fmt.Println("ERR", err.Error())
 	}
 }
 
-func Render(components map[string]string, depth int, source io.Reader, attrs map[string]string, w io.Writer) error {
+func Render(components map[string]string, source io.Reader, attrs map[string]string, w io.Writer) error {
 
 	z := html.NewTokenizer(source)
 	custom := false
@@ -52,21 +52,18 @@ func Render(components map[string]string, depth int, source io.Reader, attrs map
 				for _, a := range token.Attr {
 					ca[a.Key] = a.Val
 				}
-				if err := Render(components, depth, strings.NewReader(cmp), ca, w); err != nil {
+				if err := Render(components, strings.NewReader(cmp), ca, w); err != nil {
 					return err
 				}
 
 			} else {
-				fmt.Fprintln(w, strings.Repeat("  ", depth)+strings.TrimSpace(token.String()))
+				fmt.Fprint(w, strings.TrimSpace(token.String()))
 			}
-			depth++
 
 		case html.EndTagToken:
-			depth--
-
 			token := z.Token()
 			if _, found := components[token.Data]; !found {
-				fmt.Fprintln(w, strings.Repeat("  ", depth)+strings.TrimSpace(token.String()))
+				fmt.Fprint(w, strings.TrimSpace(token.String()))
 			}
 
 		case html.TextToken:
@@ -91,7 +88,7 @@ func Render(components map[string]string, depth int, source io.Reader, attrs map
 				return err
 			}
 
-			fmt.Fprintln(w, strings.Repeat("  ", depth)+rendered.String())
+			fmt.Fprint(w, rendered.String())
 
 		}
 

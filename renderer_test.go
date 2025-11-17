@@ -8,7 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func Test(t *testing.T) {
+func TestOverallFlow(t *testing.T) {
 	components := map[string]string{
 		"test": "<h1>Test: {{ .Attrs.thing }}</h1>",
 	}
@@ -23,22 +23,10 @@ func Test(t *testing.T) {
 			</html>
 		`)
 
-	expected := `<html>
-  <head>
-    <title>
-      testing
-    </title>
-  </head>
-  <body>
-    <h1>
-      Test: true
-    </h1>
-  </body>
-</html>
-`
+	expected := `<html><head><title>testing</title></head><body><h1>Test: true</h1></body></html>`
 
 	written := &bytes.Buffer{}
-	err := Render(components, 0, source, map[string]string{}, written)
+	err := Render(components, source, map[string]string{}, written)
 	require.NoError(t, err)
 	require.Equal(t, expected, written.String())
 }
