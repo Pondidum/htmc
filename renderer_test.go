@@ -60,4 +60,10 @@ func TestWhatCanBeGoTemplateRendered(t *testing.T) {
 		require.Equal(t, `<p thing="expected">content</p>`, result)
 	})
 
+	t.Run("comment content", func(t *testing.T) {
+		result, err := testRender(`<!-- {{ .Attrs.val }} -->`)
+		require.NoError(t, err)
+		require.Equal(t, `<!-- expected -->`, result)
+	})
+
 }
