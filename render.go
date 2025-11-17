@@ -68,6 +68,12 @@ func Render(components map[string]string, source io.Reader, attrs map[string]str
 				fmt.Fprint(w, strings.TrimSpace(token.String()))
 			}
 
+		case html.SelfClosingTagToken:
+			token := z.Token()
+			if err := renderTag(w, attrs, token); err != nil {
+				return err
+			}
+
 		case html.TextToken:
 			if custom {
 				break
@@ -104,13 +110,6 @@ func renderTemplate(w io.Writer, src []byte, attrs map[string]string) error {
 
 func renderTag(w io.Writer, attrs map[string]string, t html.Token) error {
 	fmt.Fprintf(w, `<`)
-	defer func() {
-		fmt.Fprintf(w, `>`)
-	}()
-	if len(t.Attr) == 0 {
-		fmt.Fprint(w, t.Data)
-		return nil
-	}
 
 	fmt.Fprint(w, t.Data)
 	for _, a := range t.Attr {
@@ -123,6 +122,10 @@ func renderTag(w io.Writer, attrs map[string]string, t html.Token) error {
 		}
 		fmt.Fprintf(w, `"`)
 	}
+	if t.Type == html.SelfClosingTagToken {
+		fmt.Fprintf(w, ` /`)
+	}
+	fmt.Fprintf(w, `>`)
 
 	return nil
 }

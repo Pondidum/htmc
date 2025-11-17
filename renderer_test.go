@@ -18,12 +18,14 @@ func TestOverallFlow(t *testing.T) {
 					<title>testing</title>
 				</head>
 				<body>
+					<img src="test">
+					<br />
 					<Test thing="true">content</Test>
 				</body>
 			</html>
 		`)
 
-	expected := `<html><head><title>testing</title></head><body><h1>Test: true</h1></body></html>`
+	expected := `<html><head><title>testing</title></head><body><img src="test"><br /><h1>Test: true</h1></body></html>`
 
 	written := &bytes.Buffer{}
 	err := Render(components, source, map[string]string{}, written)
@@ -55,4 +57,5 @@ func TestWhatCanBeGoTemplateRendered(t *testing.T) {
 		require.NoError(t, err)
 		require.Equal(t, `<p thing="expected">content</p>`, result)
 	})
+
 }
