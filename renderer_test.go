@@ -13,6 +13,7 @@ func TestOverallFlow(t *testing.T) {
 		"test": "<h1>Test: {{ .Attrs.thing }}</h1>",
 	}
 	source := strings.NewReader(`
+			<!DOCTYPE html>
 			<html>
 				<head>
 					<title>testing</title>
@@ -26,7 +27,7 @@ func TestOverallFlow(t *testing.T) {
 			</html>
 		`)
 
-	expected := `<html><head><title>testing</title></head><body><img src="test"><br /><h1>Test: true</h1><!-- comment --></body></html>`
+	expected := `<!DOCTYPE html><html><head><title>testing</title></head><body><img src="test"><br /><h1>Test: true</h1><!-- comment --></body></html>`
 
 	written := &bytes.Buffer{}
 	err := Render(components, source, map[string]string{}, written)

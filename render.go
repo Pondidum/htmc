@@ -90,6 +90,10 @@ func Render(components map[string]string, source io.Reader, attrs map[string]str
 		case html.CommentToken:
 			token := z.Token()
 			fmt.Fprint(w, "<!--"+token.Data+"-->")
+
+		case html.DoctypeToken:
+			token := z.Token()
+			fmt.Fprint(w, "<!DOCTYPE "+token.Data+">")
 		}
 
 	}
