@@ -30,3 +30,29 @@ func TestOverallFlow(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, expected, written.String())
 }
+
+func TestWhatCanBeGoTemplateRendered(t *testing.T) {
+	components := map[string]string{}
+
+	testRender := func(source string) (string, error) {
+		attrs := map[string]string{
+			"val": "expected",
+		}
+
+		w := &bytes.Buffer{}
+		err := Render(components, strings.NewReader(source), attrs, w)
+		return w.String(), err
+	}
+
+	t.Run("Text fragments", func(t *testing.T) {
+		result, err := testRender(`<p>{{ .Attrs.val }}</p>`)
+		require.NoError(t, err)
+		require.Equal(t, `<p>expected</p>`, result)
+	})
+
+	t.Run("attribute values", func(t *testing.T) {
+		result, err := testRender(`<p thing="{{ .Attrs.val }}">content</p>`)
+		require.NoError(t, err)
+		require.Equal(t, `<p thing="expected">content</p>`, result)
+	})
+}

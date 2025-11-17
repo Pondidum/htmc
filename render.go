@@ -57,7 +57,9 @@ func Render(components map[string]string, source io.Reader, attrs map[string]str
 				}
 
 			} else {
-				fmt.Fprint(w, strings.TrimSpace(token.String()))
+				if err := renderTag(w, attrs, token); err != nil {
+					return err
+				}
 			}
 
 		case html.EndTagToken:
@@ -95,6 +97,31 @@ func renderTemplate(w io.Writer, src []byte, attrs map[string]string) error {
 	}
 	if err := tpl.Execute(w, data); err != nil {
 		return err
+	}
+
+	return nil
+}
+
+func renderTag(w io.Writer, attrs map[string]string, t html.Token) error {
+	fmt.Fprintf(w, `<`)
+	defer func() {
+		fmt.Fprintf(w, `>`)
+	}()
+	if len(t.Attr) == 0 {
+		fmt.Fprint(w, t.Data)
+		return nil
+	}
+
+	fmt.Fprint(w, t.Data)
+	for _, a := range t.Attr {
+		fmt.Fprint(w, ` `)
+		fmt.Fprint(w, a.Key)
+		fmt.Fprint(w, `="`)
+
+		if err := renderTemplate(w, []byte(a.Val), attrs); err != nil {
+			return err
+		}
+		fmt.Fprintf(w, `"`)
 	}
 
 	return nil
