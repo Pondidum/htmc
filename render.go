@@ -41,6 +41,7 @@ func Render(components map[string]string, w io.Writer, source string, data map[s
 	fmt.Println(parsed)
 	z := html.NewTokenizer(parsed)
 	custom := false
+	var customStart *html.Token
 	for {
 		tt := z.Next()
 		switch tt {
@@ -52,19 +53,25 @@ func Render(components map[string]string, w io.Writer, source string, data map[s
 
 		case html.StartTagToken:
 			token := z.Token()
-			found, err := renderComponent(components, w, token, data)
-			if err != nil {
-				return err
+			if _, found := components[token.Data]; found {
+				custom = true
+				customStart = &token
+				break
 			}
-			custom = found
-			if !custom {
 
-				if err := renderTag(w, token); err != nil {
-					return err
-				}
+			if err := renderTag(w, token); err != nil {
+				return err
 			}
 
 		case html.EndTagToken:
+			if custom {
+				if err := renderComponent(components, w, *customStart, data); err != nil {
+					return err
+				}
+				custom = false
+				customStart = nil
+				break
+			}
 			token := z.Token()
 			if _, found := components[token.Data]; !found {
 				fmt.Fprint(w, strings.TrimSpace(token.String()))
@@ -72,11 +79,11 @@ func Render(components map[string]string, w io.Writer, source string, data map[s
 
 		case html.SelfClosingTagToken:
 			token := z.Token()
-			found, err := renderComponent(components, w, token, data)
-			if err != nil {
-				return err
-			}
-			if !found {
+			if _, found := components[token.Data]; found {
+				if err := renderComponent(components, w, token, data); err != nil {
+					return err
+				}
+			} else {
 				if err := renderTag(w, token); err != nil {
 					return err
 				}
@@ -106,11 +113,8 @@ func Render(components map[string]string, w io.Writer, source string, data map[s
 	}
 }
 
-func renderComponent(components map[string]string, w io.Writer, token html.Token, data map[string]any) (bool, error) {
-	component, found := components[token.Data]
-	if !found {
-		return false, nil
-	}
+func renderComponent(components map[string]string, w io.Writer, token html.Token, data map[string]any) error {
+	component := components[token.Data]
 
 	attrs := map[string]string{}
 	for _, a := range token.Attr {
@@ -119,12 +123,12 @@ func renderComponent(components map[string]string, w io.Writer, token html.Token
 	data["Attrs"] = attrs
 
 	if err := Render(components, w, component, data); err != nil {
-		return true, err
+		return err
 	}
 
 	delete(data, "Attrs")
 
-	return true, nil
+	return nil
 }
 
 func renderTemplate(w io.Writer, src string, data any) error {
