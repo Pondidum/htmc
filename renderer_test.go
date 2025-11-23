@@ -10,7 +10,7 @@ import (
 
 func TestOverallFlow(t *testing.T) {
 	components := map[string]string{
-		"test": "<h1>Test: {{ .Attrs.thing }}</h1>",
+		"test": `<a href="{{ .Page.Url }}/{{ .Attrs.thing }}">Link to {{ .Attrs.thing }}</a>`,
 	}
 	source := `
 			<!DOCTYPE html>
@@ -19,18 +19,22 @@ func TestOverallFlow(t *testing.T) {
 					<title>testing</title>
 				</head>
 				<body>
-					<img src="test">
+					<img src="{{ .Page.Url }}/img.png">
 					<br />
-					<Test thing="true">content</Test>
+					<Test thing="child">content</Test>
 					<!-- comment -->
 				</body>
 			</html>
 		`
 
-	expected := `<!DOCTYPE html><html><head><title>testing</title></head><body><img src="test"><br /><h1>Test: true</h1><!-- comment --></body></html>`
+	expected := `<!DOCTYPE html><html><head><title>testing</title></head><body><img src="/test/img.png"><br /><a href="/test/child">Link to child</a><!-- comment --></body></html>`
 
 	written := &bytes.Buffer{}
-	err := Render(components, written, source, map[string]string{})
+	err := Render(components, written, source, map[string]any{
+		"Page": map[string]string{
+			"Url": "/test",
+		},
+	})
 	require.NoError(t, err)
 	require.Equal(t, expected, written.String())
 }

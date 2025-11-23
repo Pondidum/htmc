@@ -25,13 +25,13 @@ func main() {
 				</body>
 			</html>
 		`
-	err := Render(components, os.Stdout, source, map[string]string{})
+	err := Render(components, os.Stdout, source, map[string]any{})
 	if err != nil {
 		fmt.Println("ERR", err.Error())
 	}
 }
 
-func Render(components map[string]string, w io.Writer, source string, data any) error {
+func Render(components map[string]string, w io.Writer, source string, data map[string]any) error {
 
 	parsed := &bytes.Buffer{}
 	if err := renderTemplate(parsed, source, data); err != nil {
@@ -58,12 +58,11 @@ func Render(components map[string]string, w io.Writer, source string, data any) 
 				for _, a := range token.Attr {
 					attrs[a.Key] = a.Val
 				}
-				compData := map[string]any{
-					"Attrs": attrs,
-				}
-				if err := Render(components, w, cmp, compData); err != nil {
+				data["Attrs"] = attrs
+				if err := Render(components, w, cmp, data); err != nil {
 					return err
 				}
+				delete(data, "Attrs")
 			} else {
 				if err := renderTag(w, token); err != nil {
 					return err
@@ -83,12 +82,11 @@ func Render(components map[string]string, w io.Writer, source string, data any) 
 				for _, a := range token.Attr {
 					attrs[a.Key] = a.Val
 				}
-				compData := map[string]any{
-					"Attrs": attrs,
-				}
-				if err := Render(components, w, cmp, compData); err != nil {
+				data["Attrs"] = attrs
+				if err := Render(components, w, cmp, data); err != nil {
 					return err
 				}
+				delete(data, "Attrs")
 			} else {
 				if err := renderTag(w, token); err != nil {
 					return err
