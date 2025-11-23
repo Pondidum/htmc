@@ -75,3 +75,18 @@ func TestSubComponents(t *testing.T) {
 	require.Equal(t, expected, output.String())
 
 }
+
+func TestChildItems(t *testing.T) {
+
+	components := map[string]string{
+		"child": `<p>{{ .Children }}</p>`,
+	}
+
+	source := `<div><child><span><img />what</span></child></div>`
+	expected := `<div><p><span><img />what</span></p></div>`
+
+	output := &bytes.Buffer{}
+	require.NoError(t, Render(components, output, source, map[string]any{}))
+	require.Equal(t, expected, output.String())
+
+}
