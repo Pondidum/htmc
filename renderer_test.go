@@ -38,7 +38,7 @@ func TestOverallFlow(t *testing.T) {
 func TestLoopsShouldWork(t *testing.T) {
 
 	components := map[string]string{
-		"custom": `<li>{{ .Attrs.index }}</li>`,
+		"custom": `<li id="{{ .Attrs.index }}">{{ .Attrs.index }}</li>`,
 	}
 
 	source := strings.TrimSpace(`
@@ -54,5 +54,5 @@ func TestLoopsShouldWork(t *testing.T) {
 		"Data": []int{0, 1, 2, 3, 4},
 	})
 	require.NoError(t, err)
-	require.Equal(t, `<ul><li>0</li><li>1</li><li>2</li><li>3</li><li>4</li></ul>`, output.String())
+	require.Equal(t, `<ul><li id="0">0</li><li id="1">1</li><li id="2">2</li><li id="3">3</li><li id="4">4</li></ul>`, output.String())
 }
