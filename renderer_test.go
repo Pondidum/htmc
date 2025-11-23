@@ -60,3 +60,18 @@ func TestLoopsShouldWork(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, `<ul><li id="0">0</li><li id="1">1</li><li id="2">2</li><li id="3">3</li><li id="4">4</li></ul>`, output.String())
 }
+
+func TestSubComponents(t *testing.T) {
+	components := map[string]string{
+		"child":      `<p>this is {{ .Attrs.name }} a test <grandchild name="ChildLevel" /> end</p>`,
+		"grandchild": `<span>{{ .Attrs.name }}</span>`,
+	}
+
+	source := `<div><child name="TopLevel" /></div>`
+	expected := `<div><p>this is TopLevel a test <span>ChildLevel</span> end</p></div>`
+
+	output := &bytes.Buffer{}
+	require.NoError(t, Render(components, output, source, map[string]any{}))
+	require.Equal(t, expected, output.String())
+
+}

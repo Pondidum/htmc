@@ -86,8 +86,8 @@ func Render(components map[string]string, w io.Writer, source string, data map[s
 			if custom {
 				break
 			}
-			src := bytes.TrimSpace(z.Text())
-			if len(src) == 0 {
+			src := z.Text()
+			if len(bytes.TrimSpace(src)) == 0 {
 				break
 			}
 			fmt.Fprint(w, string(src))
