@@ -27,7 +27,7 @@ func TestOverallFlow(t *testing.T) {
 			</html>
 		`
 
-	expected := `<!DOCTYPE html><html><head><title>testing</title></head><body><img src="/test/img.png"><br /><a href="/test/child">Link to child</a><!-- comment --></body></html>`
+	expected := `<!DOCTYPE html><html><head><title>testing</title></head><body><img src="/test/img.png"><br/><a href="/test/child">Link to child</a><!-- comment --></body></html>`
 
 	written := &bytes.Buffer{}
 	err := Render(components, written, source, map[string]any{
@@ -83,7 +83,7 @@ func TestChildItems(t *testing.T) {
 	}
 
 	source := `<div><child><span><img />what</span></child></div>`
-	expected := `<div><p><span><img />what</span></p></div>`
+	expected := `<div><p><span><img/>what</span></p></div>`
 
 	output := &bytes.Buffer{}
 	require.NoError(t, Render(components, output, source, map[string]any{}))

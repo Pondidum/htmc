@@ -93,9 +93,7 @@ func Render(components map[string]string, w io.Writer, source string, data map[s
 				break
 			}
 
-			if err := renderTag(w, token); err != nil {
-				return err
-			}
+			fmt.Fprint(w, token.String())
 
 		case html.EndTagToken:
 			if _, found := components[token.Data]; !found {
@@ -109,9 +107,7 @@ func Render(components map[string]string, w io.Writer, source string, data map[s
 					return err
 				}
 			} else {
-				if err := renderTag(w, token); err != nil {
-					return err
-				}
+				fmt.Fprint(w, token.String())
 			}
 
 		case html.TextToken:
@@ -161,23 +157,6 @@ func renderTemplate(w io.Writer, src string, data any) error {
 	if err := tpl.Execute(w, data); err != nil {
 		return err
 	}
-
-	return nil
-}
-
-func renderTag(w io.Writer, t html.Token) error {
-	fmt.Fprint(w, `<`)
-	fmt.Fprint(w, t.Data)
-
-	for _, a := range t.Attr {
-		fmt.Fprintf(w, ` %s="%s"`, a.Key, a.Val)
-	}
-
-	if t.Type == html.SelfClosingTagToken {
-		fmt.Fprint(w, ` /`)
-	}
-
-	fmt.Fprint(w, `>`)
 
 	return nil
 }
