@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"fmt"
 	"io"
+	"maps"
 	"os"
 	"strings"
 	"text/template"
@@ -144,9 +145,7 @@ func buildTemplateContext(data map[string]any, token html.Token, children []stri
 	}
 
 	out := make(map[string]any, len(data))
-	for k, v := range data {
-		out[k] = v
-	}
+	maps.Copy(out, data)
 	out["Attrs"] = attrs
 	out["Children"] = strings.Join(children, "")
 
