@@ -31,6 +31,38 @@ func main() {
 	}
 }
 
+func customAction(components map[string]string, w io.Writer, data map[string]any, z *html.Tokenizer, startToken html.Token) error {
+
+	customChildren := []string{}
+
+	for {
+		tt := z.Next()
+		token := z.Token()
+
+		switch tt {
+		case html.ErrorToken:
+			if z.Err() == io.EOF {
+				return nil
+			}
+			return z.Err()
+
+		case html.EndTagToken:
+
+			if startToken.Data == token.Data {
+				return renderComponent(components, w, startToken, buildTemplateContext(data, startToken, customChildren))
+			}
+
+			customChildren = append(customChildren, token.String())
+
+		default:
+			customChildren = append(customChildren, token.String())
+
+		}
+
+	}
+
+}
+
 func Render(components map[string]string, w io.Writer, source string, data map[string]any) error {
 
 	parsed := &bytes.Buffer{}
@@ -38,13 +70,12 @@ func Render(components map[string]string, w io.Writer, source string, data map[s
 		return err
 	}
 
-	fmt.Println(parsed)
 	z := html.NewTokenizer(parsed)
-	custom := false
-	var customStart *html.Token
-	customChildren := []string{}
+
 	for {
 		tt := z.Next()
+		token := z.Token()
+
 		switch tt {
 		case html.ErrorToken:
 			if z.Err() == io.EOF {
@@ -53,16 +84,11 @@ func Render(components map[string]string, w io.Writer, source string, data map[s
 			return z.Err()
 
 		case html.StartTagToken:
-			token := z.Token()
-			if custom {
-				customChildren = append(customChildren, token.String())
-				break
-			}
 
 			if _, found := components[token.Data]; found {
-				custom = true
-				customStart = &token
-				customChildren = []string{}
+				if err := customAction(components, w, data, z, token); err != nil {
+					return err
+				}
 				break
 			}
 
@@ -71,33 +97,11 @@ func Render(components map[string]string, w io.Writer, source string, data map[s
 			}
 
 		case html.EndTagToken:
-			token := z.Token()
-			if custom {
-
-				if customStart.Data == token.Data {
-					if err := renderComponent(components, w, *customStart, buildTemplateContext(data, *customStart, customChildren)); err != nil {
-						return err
-					}
-					custom = false
-					customStart = nil
-					customChildren = []string{}
-					break
-				} else {
-					customChildren = append(customChildren, token.String())
-					break
-				}
-
-			}
 			if _, found := components[token.Data]; !found {
 				fmt.Fprint(w, strings.TrimSpace(token.String()))
 			}
 
 		case html.SelfClosingTagToken:
-			token := z.Token()
-			if custom {
-				customChildren = append(customChildren, token.String())
-				break
-			}
 			if _, found := components[token.Data]; found {
 
 				if err := renderComponent(components, w, token, buildTemplateContext(data, token, []string{})); err != nil {
@@ -110,29 +114,14 @@ func Render(components map[string]string, w io.Writer, source string, data map[s
 			}
 
 		case html.TextToken:
-			if custom {
-				customChildren = append(customChildren, string(z.Text()))
-				break
-			}
-			src := z.Text()
-			if len(bytes.TrimSpace(src)) == 0 {
+			src := token.String()
+			if len(strings.TrimSpace(src)) == 0 {
 				break
 			}
 			fmt.Fprint(w, string(src))
 
-		case html.CommentToken:
-			token := z.Token()
-			if custom {
-				customChildren = append(customChildren, token.String())
-				break
-			}
-			fmt.Fprint(w, "<!--")
-			fmt.Fprint(w, token.Data)
-			fmt.Fprint(w, "-->")
-
-		case html.DoctypeToken:
-			token := z.Token()
-			fmt.Fprint(w, "<!DOCTYPE "+token.Data+">")
+		default:
+			fmt.Fprint(w, token.String())
 		}
 
 	}
