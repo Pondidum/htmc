@@ -4,8 +4,6 @@ import (
 	"bytes"
 	"strings"
 	"testing"
-
-	"github.com/stretchr/testify/require"
 )
 
 func TestOverallFlow(t *testing.T) {
@@ -35,8 +33,8 @@ func TestOverallFlow(t *testing.T) {
 			"Url": "/test",
 		},
 	})
-	require.NoError(t, err)
-	require.Equal(t, expected, written.String())
+	requireNoError(t, err)
+	requireEqual(t, expected, written.String())
 }
 
 func TestLoopsShouldWork(t *testing.T) {
@@ -57,8 +55,8 @@ func TestLoopsShouldWork(t *testing.T) {
 	err := Render(components, output, source, map[string]any{
 		"Data": []int{0, 1, 2, 3, 4},
 	})
-	require.NoError(t, err)
-	require.Equal(t, `<ul><li id="0">0</li><li id="1">1</li><li id="2">2</li><li id="3">3</li><li id="4">4</li></ul>`, output.String())
+	requireNoError(t, err)
+	requireEqual(t, `<ul><li id="0">0</li><li id="1">1</li><li id="2">2</li><li id="3">3</li><li id="4">4</li></ul>`, output.String())
 }
 
 func TestSubComponents(t *testing.T) {
@@ -71,8 +69,8 @@ func TestSubComponents(t *testing.T) {
 	expected := `<div><p>this is TopLevel a test <span>ChildLevel</span> end</p></div>`
 
 	output := &bytes.Buffer{}
-	require.NoError(t, Render(components, output, source, map[string]any{}))
-	require.Equal(t, expected, output.String())
+	requireNoError(t, Render(components, output, source, map[string]any{}))
+	requireEqual(t, expected, output.String())
 
 }
 
@@ -86,7 +84,7 @@ func TestChildItems(t *testing.T) {
 	expected := `<div><p><span><img/>what</span></p></div>`
 
 	output := &bytes.Buffer{}
-	require.NoError(t, Render(components, output, source, map[string]any{}))
-	require.Equal(t, expected, output.String())
+	requireNoError(t, Render(components, output, source, map[string]any{}))
+	requireEqual(t, expected, output.String())
 
 }
