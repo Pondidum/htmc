@@ -5,32 +5,11 @@ import (
 	"fmt"
 	"io"
 	"maps"
-	"os"
 	"strings"
 	"text/template"
 
 	"golang.org/x/net/html"
 )
-
-func main() {
-	components := map[string]string{
-		"test": "<h1>Test: {{ .Attrs.thing }}</h1>",
-	}
-	source := `
-			<html>
-				<head>
-					<title>testing</title>
-				</head>
-				<body>
-					<Test thing="true">content</Test>
-				</body>
-			</html>
-		`
-	err := Render(components, os.Stdout, source, map[string]any{})
-	if err != nil {
-		fmt.Println("ERR", err.Error())
-	}
-}
 
 func customAction(components map[string]string, w io.Writer, data map[string]any, z *html.Tokenizer, startToken html.Token) error {
 

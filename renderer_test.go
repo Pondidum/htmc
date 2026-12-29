@@ -6,6 +6,26 @@ import (
 	"testing"
 )
 
+func TestRenderBaisc(t *testing.T) {
+	components := map[string]string{
+		"test": "<h1>Test: {{ .Attrs.thing }}</h1>",
+	}
+	source := `
+			<html>
+				<head>
+					<title>testing</title>
+				</head>
+				<body>
+					<Test thing="true">content</Test>
+				</body>
+			</html>
+		`
+	buf := &bytes.Buffer{}
+	err := Render(components, buf, source, map[string]any{})
+	requireNoError(t, err)
+	requireEqual(t, `<html><head><title>testing</title></head><body><h1>Test: true</h1></body></html>`, buf.String())
+}
+
 func TestOverallFlow(t *testing.T) {
 	components := map[string]string{
 		"test": `<a href="{{ .Page.Url }}/{{ .Attrs.thing }}">Link to {{ .Attrs.thing }}</a>`,
